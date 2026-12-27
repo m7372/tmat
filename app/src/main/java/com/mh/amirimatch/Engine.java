@@ -66,7 +66,8 @@ public class Engine {
             Map<String, String> h = new HashMap<>();
             h.put("Access-Control-Allow-Origin", "*");
             h.put("Cache-Control", "no-cache");
-            return new WebResourceResponse(mime, null, 200, "OK", h, in);
+            String enc = (mime != null && mime.startsWith("image/")) ? null : "utf-8";
+            return new WebResourceResponse(mime, enc, 200, "OK", h, in);
         } catch (Exception e) {
             return simple(404, "Not Found", "text/plain", "missing asset");
         }
