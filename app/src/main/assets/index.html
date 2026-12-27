@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#050505">
+<title>الأميري ماتش</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="app">
+  <header class="hdr">
+    <div class="brand">
+      <img class="brand-logo" src="/icon.png" alt="">
+      <div class="brand-txt">
+        <div class="brand-name">الأميري ماتش</div>
+        <div class="brand-sub"><span class="live-dot"></span><span id="liveCount">بث مباشر</span></div>
+      </div>
+    </div>
+    <div class="search">
+      <span class="search-ic" data-ic="search"></span>
+      <input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ابحث عن قناة أو مجموعة...">
+      <button id="qClear" class="q-clear" type="button" aria-label="مسح البحث" style="display:none"><span class="ic-slot" data-ic="close"></span></button>
+    </div>
+    <div class="hdr-actions">
+      <button class="hbtn" id="btnUpdates" type="button" aria-label="التحديثات"><span class="ic-slot" data-ic="bell"></span><span class="hbtn-t">التحديثات</span><span class="dot"></span></button>
+      <button class="hbtn" id="btnGroups" type="button" aria-label="المجموعات"><span class="ic-slot" data-ic="groups"></span><span class="hbtn-t">المجموعات</span></button>
+      <button class="hbtn" id="btnPackages" type="button" aria-label="الباقات"><span class="ic-slot" data-ic="box"></span><span class="hbtn-t">الباقات</span></button>
+    </div>
+  </header>
+
+  <div id="body">
+    <aside class="side" id="side">
+      <div class="side-head"><span>الفئات</span><span class="side-cnt" id="catCount">0</span></div>
+      <div class="side-list" id="sideList"></div>
+    </aside>
+    <main class="main" id="main">
+      <div class="hero">
+        <div class="hero-txt">
+          <div class="hero-title" id="listTitle">الرياضة</div>
+          <div class="hero-sub" id="listSub">أهم القنوات الرياضية والمباريات المباشرة</div>
+        </div>
+        <div class="hero-count"><span id="listCount">0</span> <small>قناة</small></div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" style="display:none"></div>
+      <div class="more-wrap" id="moreWrap" style="display:none"><button class="more-btn" id="moreBtn" type="button">عرض المزيد</button></div>
+      <div class="foot" id="foot">استخدم أزرار الريموت للتنقل · Enter للتشغيل · Back للرجوع</div>
+    </main>
+  </div>
+</div>
+<div id="player" class="player" aria-hidden="true">
+  <div class="stage" id="stage">
+    <video id="video" playsinline webkit-playsinline preload="auto"></video>
+    <div class="audio-stage" id="audioStage">
+      <div class="disc"><div class="disc-ring"></div><div class="disc-core" id="aDisc">ق</div></div>
+      <div class="a-kicker" id="aKicker">القرآن الكريم</div>
+      <div class="a-title" id="aTitle">—</div>
+      <div class="a-sub" id="aSub">—</div>
+      <div class="eq"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="p-spin" id="pSpinner"><div class="spinner"></div><div class="p-spin-t" id="pSpinText">جاري التحميل…</div></div>
+    <div class="p-error" id="pError">
+      <div class="p-error-ic"><span class="ic-slot" data-ic="alert"></span></div>
+      <div class="p-error-t" id="pErrorT">تعذر تشغيل القناة</div>
+      <div class="p-error-m" id="pErrorM">المصدر لا يستجيب الآن.</div>
+      <div class="p-error-btns">
+        <button class="btn gold" id="errRetry" type="button"><span class="ic-slot" data-ic="refresh"></span><span>إعادة المحاولة</span></button>
+        <button class="btn" id="errOpts" type="button"><span class="ic-slot" data-ic="list"></span><span>جودات أخرى</span></button>
+      </div>
+    </div>
+    <div class="p-top">
+      <button class="pbtn topback" id="btnBack" type="button" aria-label="رجوع"><span class="ic-slot" data-ic="back"></span><span>رجوع</span></button>
+      <div class="p-titlebox">
+        <div class="p-name-row"><span class="p-live" id="pKind">بث مباشر</span><span class="qbadge unknown" id="pQuality">—</span><span class="p-name" id="pName">—</span></div>
+        <div class="p-opt" id="pOpt">—</div>
+      </div>
+    </div>
+    <div class="p-bottom">
+      <div class="p-controls">
+        <button class="pbtn primary" id="btnPlay" type="button"><span class="ic-slot" data-ic="play"></span><span>تشغيل</span></button>
+        <button class="pbtn" id="btnOpts" type="button"><span class="ic-slot" data-ic="list"></span><span>الجودات</span></button>
+        <button class="pbtn" id="btnAspect" type="button"><span class="ic-slot" data-ic="aspect"></span><span>تمديد</span></button>
+        <button class="pbtn" id="btnAudio" type="button"><span class="ic-slot" data-ic="volume"></span><span>صوت</span></button>
+        <button class="pbtn" id="btnRetry" type="button"><span class="ic-slot" data-ic="refresh"></span><span>إعادة تحميل</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mask" id="mOptions" aria-hidden="true">
+  <div class="sheet opt-sheet" role="dialog" aria-modal="true" aria-label="الجودات والمصادر">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title"><span class="ic-slot" data-ic="list"></span><span>الجودات والمصادر</span></div>
+        <div class="sheet-sub" id="optHeadSub">—</div>
+      </div>
+      <button class="xbtn" type="button" data-close="mOptions" aria-label="إغلاق"><span class="ic-slot" data-ic="close"></span></button>
+    </div>
+    <div class="sheet-body"><div class="opt-list" id="optList"></div></div>
+    <div class="sheet-foot"><button class="btn" type="button" data-close="mOptions">إغلاق</button></div>
+  </div>
+</div>
+<div class="mask" id="mUpdates" aria-hidden="true">
+  <div class="sheet sheet-wide" role="dialog" aria-modal="true" aria-label="التحديثات">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title"><span class="ic-slot" data-ic="bell"></span><span>التحديثات</span></div>
+        <div class="sheet-sub">آخر إصدار والمزايا القادمة</div>
+      </div>
+      <button class="xbtn" type="button" data-close="mUpdates" aria-label="إغلاق"><span class="ic-slot" data-ic="close"></span></button>
+    </div>
+    <div class="sheet-body" id="updBody"></div>
+    <div class="sheet-foot"><button class="btn" type="button" data-close="mUpdates">إغلاق</button></div>
+  </div>
+</div>
+<div class="mask" id="mAspect" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="تمديد الشاشة">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title"><span class="ic-slot" data-ic="aspect"></span><span>تمديد الشاشة</span></div>
+        <div class="sheet-sub">اختر طريقة عرض الفيديو</div>
+      </div>
+      <button class="xbtn" type="button" data-close="mAspect" aria-label="إغلاق"><span class="ic-slot" data-ic="close"></span></button>
+    </div>
+    <div class="sheet-body" id="aspectList"></div>
+    <div class="sheet-foot"><button class="btn" type="button" data-close="mAspect">إغلاق</button></div>
+  </div>
+</div>
+<div class="mask" id="mGroups" aria-hidden="true">
+  <div class="sheet sheet-wide" role="dialog" aria-modal="true" aria-label="المجموعات">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title"><span class="ic-slot" data-ic="groups"></span><span>المجموعات</span></div>
+        <div class="sheet-sub">تنقل سريع بين كل الفئات</div>
+      </div>
+      <button class="xbtn" type="button" data-close="mGroups" aria-label="إغلاق"><span class="ic-slot" data-ic="close"></span></button>
+    </div>
+    <div class="sheet-body"><div class="group-grid" id="groupsBody"></div></div>
+    <div class="sheet-foot"><button class="btn" type="button" data-close="mGroups">إغلاق</button></div>
+  </div>
+</div>
+<div class="mask" id="mPackages" aria-hidden="true">
+  <div class="sheet sheet-wide" role="dialog" aria-modal="true" aria-label="الباقات">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title"><span class="ic-slot" data-ic="box"></span><span>الباقات</span></div>
+        <div class="sheet-sub">أهم الباقات والمجموعات في مكان واحد</div>
+      </div>
+      <button class="xbtn" type="button" data-close="mPackages" aria-label="إغلاق"><span class="ic-slot" data-ic="close"></span></button>
+    </div>
+    <div class="sheet-body" id="packagesBody"></div>
+    <div class="sheet-foot"><button class="btn" type="button" data-close="mPackages">إغلاق</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="boot" id="boot">
+  <img class="boot-logo" src="/icon.png" alt="">
+  <div class="boot-t">الأميري ماتش</div>
+  <div id="bootSpin">
+    <div class="boot-s">جاري تحميل القنوات والباقات…</div>
+    <div class="spinner"></div>
+  </div>
+  <div class="boot-err" id="bootErr">
+    <div class="boot-s" id="bootErrMsg">تعذر تحميل البيانات.</div>
+    <button class="btn gold" id="bootRetry" type="button"><span class="ic-slot" data-ic="refresh"></span><span>إعادة المحاولة</span></button>
+  </div>
+</div>
+
+<script>
+(function () {
+  if (!Array.prototype.includes) {
+    Array.prototype.includes = function (x, from) {
+      var l = this.length >>> 0, i = from ? Math.floor(Number(from)) || 0 : 0, v;
+      if (i < 0) i = Math.max(l + i, 0);
+      for (; i < l; i++) { v = this[i]; if (v === x || (v !== v && x !== x)) return true; }
+      return false;
+    };
+  }
+  if (!Array.prototype.find) {
+    Array.prototype.find = function (fn, th) {
+      var l = this.length >>> 0, i;
+      for (i = 0; i < l; i++) { if (fn.call(th, this[i], i, this)) return this[i]; }
+      return undefined;
+    };
+  }
+  if (!Array.prototype.findIndex) {
+    Array.prototype.findIndex = function (fn, th) {
+      var l = this.length >>> 0, i;
+      for (i = 0; i < l; i++) { if (fn.call(th, this[i], i, this)) return i; }
+      return -1;
+    };
+  }
+  if (!String.prototype.includes) {
+    String.prototype.includes = function (s, p) { return this.indexOf(s, p || 0) !== -1; };
+  }
+  if (!String.prototype.startsWith) {
+    String.prototype.startsWith = function (s, p) { p = p || 0; return this.substring(p, p + s.length) === s; };
+  }
+  if (!String.prototype.endsWith) {
+    String.prototype.endsWith = function (s, l) {
+      var a = this.length, b = l === undefined ? a : Math.min(l, a);
+      return this.substring(b - s.length, b) === s;
+    };
+  }
+  if (!Object.assign) {
+    Object.assign = function (t) {
+      if (t == null) throw new TypeError('Cannot convert undefined or null to object');
+      var o = Object(t), i, j, k, s;
+      for (i = 1; i < arguments.length; i++) {
+        s = arguments[i];
+        if (s != null) {
+          k = Object.keys(Object(s));
+          for (j = 0; j < k.length; j++) o[k[j]] = s[k[j]];
+        }
+      }
+      return o;
+    };
+  }
+  if (!Object.entries) {
+    Object.entries = function (o) {
+      var k = Object.keys(o), r = [], i;
+      for (i = 0; i < k.length; i++) r.push([k[i], o[k[i]]]);
+      return r;
+    };
+  }
+  if (!Object.values) {
+    Object.values = function (o) {
+      var k = Object.keys(o), r = [], i;
+      for (i = 0; i < k.length; i++) r.push(o[k[i]]);
+      return r;
+    };
+  }
+  if (!Array.from) {
+    Array.from = function (src, fn, th) {
+      var out = [];
+      if (src == null) return out;
+      if (fn && typeof fn !== 'function') throw new TypeError('Array.from: mapFn is not a function');
+      var itf = (typeof Symbol === 'function' && Symbol.iterator) ? src[Symbol.iterator] : null;
+      var i, v, step, it;
+      if (typeof itf === 'function') {
+        it = itf.call(src);
+        while (!(step = it.next()).done) {
+          v = step.value;
+          out.push(fn ? fn.call(th, v, out.length) : v);
+        }
+        return out;
+      }
+      var len = Number(src.length) || 0;
+      for (i = 0; i < len; i++) {
+        v = src[i];
+        out.push(fn ? fn.call(th, v, i) : v);
+      }
+      return out;
+    };
+  }
+  if (typeof Uint8Array !== 'undefined') {
+    var tas = [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array];
+    for (var ti = 0; ti < tas.length; ti++) {
+      (function (TA) {
+        if (TA && !TA.from) {
+          TA.from = function (src, fn, th) {
+            var arr = Array.from(src, fn, th), o = new TA(arr.length), i;
+            for (i = 0; i < arr.length; i++) o[i] = arr[i];
+            return o;
+          };
+        }
+      })(tas[ti]);
+    }
+  }
+})();
+</script>
+<script src="/hls.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
